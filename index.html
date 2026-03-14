@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>commute smarter • Ride Smarter. Move Faster.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --accent: 34 211 238;
+        }
+        
+        .tail-container {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(34, 211, 238, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(34, 211, 238, 0.12) 0%, transparent 60%);
+            z-index: 1;
+            animation: pulse 15s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background: rgb(34 211 238);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        .ride-card {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .ride-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 25px 50px -12px rgb(34 211 238 / 0.25);
+        }
+        
+        .step-circle {
+            transition: all 0.3s ease;
+        }
+        
+        .modal {
+            animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes modalPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .phone-mock {
+            box-shadow: 0 0 0 12px #111, 0 0 0 15px #222;
+            border-radius: 48px;
+        }
+    </style>
+</head>
+<body class="tail-container bg-zinc-950 text-white overflow-x-hidden">
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-zinc-950/80 backdrop-blur-xl border-b border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-8 py-5 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-cyan-400 rounded-2xl flex items-center justify-center shadow-[0_0_30px_rgb(34,211,238)]">
+                    <i class="fa-solid fa-bolt text-zinc-950 text-2xl"></i>
+                </div>
+                <span class="logo-font text-4xl font-semibold tracking-tighter">commute smarter</span>
+            </div>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                <a href="#how" class="nav-link">How it Works</a>
+                <a href="#ride" class="nav-link">Ride Options</a>
+                <a href="#safety" class="nav-link">Safety</a>
+                <a href="#drive" class="nav-link">Drive</a>
+                <a href="#app" class="nav-link">App</a>
+            </div>
+
+            <div class="flex items-center gap-x-4">
+                <button onclick="document.getElementById('hero-booking').scrollIntoView({ behavior: 'smooth' })" 
+                        class="hidden sm:block px-6 py-3 text-sm font-semibold rounded-3xl bg-white text-zinc-950 hover:bg-cyan-400 hover:text-zinc-950 transition-all">
+                    Book a Ride
+                </button>
+                <button onclick="window.location.href='#drive'" 
+                        class="px-6 py-3 text-sm font-semibold border border-white/30 rounded-3xl hover:border-cyan-400 hover:text-cyan-400 transition-all">
+                    Become a Driver
+                </button>
+                
+                <!-- Mobile Hamburger -->
+                <button id="mobile-menu-btn" class="md:hidden w-11 h-11 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-zinc-950 border-t border-white/10 py-6 px-8">
+            <div class="flex flex-col gap-y-6 text-lg font-medium">
+                <a href="#how" class="nav-link">How it Works</a>
+                <a href="#ride" class="nav-link">Ride Options</a>
+                <a href="#safety" class="nav-link">Safety</a>
+                <a href="#drive" class="nav-link">Drive with commute smarter</a>
+                <a href="#app" class="nav-link">The App</a>
+                <div class="pt-6 border-t border-white/10 flex flex-col gap-y-4">
+                    <button onclick="document.getElementById('hero-booking').scrollIntoView({ behavior: 'smooth' }); toggleMobileMenu()" 
+                            class="w-full py-4 bg-cyan-400 text-zinc-950 font-semibold rounded-3xl">Book Now</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero-bg min-h-screen flex items-center pt-20 relative">
+        <div class="max-w-screen-2xl mx-auto px-8 grid md:grid-cols-2 gap-16 items-center">
+            <!-- Left Content -->
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-x-2 bg-white/10 backdrop-blur-md px-5 py-2 rounded-3xl text-sm font-medium border border-white/20">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    Now in 42 cities
+                </div>
+                
+                <h1 class="text-7xl md:text-8xl font-semibold tracking-tighter leading-none logo-font">
+                    Ride Smarter.<br>Move Faster.
+                </h1>
+                
+                <p class="text-xl text-zinc-400 max-w-md">
+                    Premium ride-sharing reimagined. Lightning-fast matching, elite drivers, and seamless journeys.
+                </p>
+                
+                <div class="flex items-center gap-x-4">
+                    <button onclick="document.getElementById('hero-booking').scrollIntoView({ behavior: 'smooth' })" 
+                            class="px-10 py-6 bg-cyan-400 hover:bg-white text-zinc-950 text-lg font-semibold rounded-3xl flex items-center gap-x-3 transition-all shadow-2xl shadow-cyan-400/30">
+                        <i class="fa-solid fa-car-side"></i>
+                        Book a Ride
+                    </button>
+                    <button onclick="window.location.href='#drive'" 
+                            class="px-10 py-6 border-2 border-white/40 hover:border-cyan-400 text-lg font-medium rounded-3xl transition-all">
+                        Drive with commute smarter
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-x-8 text-sm">
+                    <div class="flex -space-x-4">
+                        <div class="w-8 h-8 bg-zinc-700 rounded-2xl border-2 border-zinc-950 overflow-hidden">
+                            <img src="https://picsum.photos/id/64/64/64" alt="" class="w-full h-full object-cover">
+                        </div>
+                        <div class="w-8 h-8 bg-zinc-700 rounded-2xl border-2 border-zinc-950 overflow-hidden">
+                            <img src="https://picsum.photos/id/201/64/64" alt="" class="w-full h-full object-cover">
+                        </div>
+                        <div class="w-8 h-8 bg-zinc-700 rounded-2xl border-2 border-zinc-950 overflow-hidden">
+                            <img src="https://picsum.photos/id/29/64/64" alt="" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-semibold">4.98 • 128k rides today</div>
+                        <div class="text-xs text-zinc-500">Real-time rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Widget -->
+            <div id="hero-booking" class="glass rounded-3xl p-8 border border-white/10 shadow-2xl">
+                <div class="flex gap-x-2 mb-6 bg-white/10 rounded-3xl p-1">
+                    <button onclick="switchTab(this)" class="tab-btn active flex-1 py-4 rounded-3xl text-sm font-semibold">Ride</button>
+                    <button onclick="switchTab(this)" class="tab-btn flex-1 py-4 rounded-3xl text-sm font-semibold">Package</button>
+                    <button onclick="switchTab(this)" class="tab-btn flex-1 py-4 rounded-3xl text-sm font-semibold">Reserve</button>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- Pickup -->
+                    <div>
+                        <label class="text-xs tracking-widest uppercase font-medium text-zinc-400 mb-2 block">Pickup location</label>
+                        <div class="flex items-center gap-x-4 bg-zinc-900 rounded-2xl px-6 py-5 border border-white/10 focus-within:border-cyan-400 transition-all">
+                            <i class="fa-solid fa-location-dot text-cyan-400"></i>
+                            <input id="pickup" type="text" value="123 Park Avenue, New York" 
+                                   class="bg-transparent flex-1 outline-none text-lg placeholder:text-zinc-500">
+                        </div>
+                    </div>
+                    
+                    <!-- Destination -->
+                    <div>
+                        <label class="text-xs tracking-widest uppercase font-medium text-zinc-400 mb-2 block">Destination</label>
+                        <div class="flex items-center gap-x-4 bg-zinc-900 rounded-2xl px-6 py-5 border border-white/10 focus-within:border-cyan-400 transition-all">
+                            <i class="fa-solid fa-flag-checkered text-cyan-400"></i>
+                            <input id="dropoff" type="text" value="JFK International Airport" 
+                                   class="bg-transparent flex-1 outline-none text-lg placeholder:text-zinc-500">
+                        </div>
+                    </div>
+                    
+                    <!-- Ride Type -->
+                    <div>
+                        <label class="text-xs tracking-widest uppercase font-medium text-zinc-400 mb-3 block">Ride type</label>
+                        <div class="grid grid-cols-4 gap-3">
+                            <button onclick="selectRideType(this)" class="ride-type-btn active flex flex-col items-center gap-y-1 py-3 rounded-2xl bg-white/5 border border-cyan-400">
+                                <i class="fa-solid fa-car text-xl"></i>
+                                <span class="text-xs font-medium">Eco</span>
+                            </button>
+                            <button onclick="selectRideType(this)" class="ride-type-btn flex flex-col items-center gap-y-1 py-3 rounded-2xl bg-white/5">
+                                <i class="fa-solid fa-star text-xl"></i>
+                                <span class="text-xs font-medium">Premium</span>
+                            </button>
+                            <button onclick="selectRideType(this)" class="ride-type-btn flex flex-col items-center gap-y-1 py-3 rounded-2xl bg-white/5">
+                                <i class="fa-solid fa-van-shuttle text-xl"></i>
+                                <span class="text-xs font-medium">XL</span>
+                            </button>
+                            <button onclick="selectRideType(this)" class="ride-type-btn flex flex-col items-center gap-y-1 py-3 rounded-2xl bg-white/5">
+                                <i class="fa-solid fa-leaf text-xl"></i>
+                                <span class="text-xs font-medium">EV</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="bookRide()" 
+                            class="w-full py-6 bg-cyan-400 hover:bg-cyan-300 active:scale-95 text-zinc-950 font-semibold text-xl rounded-3xl transition-all flex items-center justify-center gap-x-3 shadow-2xl shadow-cyan-400/50">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Find my ride
+                    </button>
+                </div>
+                
+                <div class="text-center text-[10px] text-zinc-500 mt-6 tracking-widest">EST. ARRIVAL • 3 MIN</div>
+            </div>
+        </div>
+
+        <!-- Floating city illustration -->
+        <div class="absolute bottom-0 right-0 w-1/2 h-3/4 hidden xl:block opacity-30 pointer-events-none">
+            <img src="https://picsum.photos/id/1015/1200/900" alt="Modern city" 
+                 class="w-full h-full object-cover rounded-tl-[120px]">
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="py-24 bg-zinc-900">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="text-center mb-16">
+                <div class="inline px-6 py-2 bg-white/10 text-cyan-400 text-xs font-bold tracking-[2px] rounded-3xl">4 STEPS. ZERO STRESS.</div>
+                <h2 class="text-5xl font-semibold tracking-tighter mt-4">How commute smarter works</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Step 1 -->
+                <div class="group relative">
+                    <div class="step-circle w-20 h-20 mx-auto bg-zinc-800 rounded-3xl flex items-center justify-center text-5xl mb-8 border border-white/10 group-hover:border-cyan-400 transition-all">1</div>
+                    <h3 class="text-2xl font-semibold text-center mb-3">Request instantly</h3>
+                    <p class="text-zinc-400 text-center">Open the app, enter your destination. AI matches you in seconds.</p>
+                    <div class="h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent my-10"></div>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="group relative">
+                    <div class="step-circle w-20 h-20 mx-auto bg-zinc-800 rounded-3xl flex items-center justify-center text-5xl mb-8 border border-white/10 group-hover:border-cyan-400 transition-all">2</div>
+                    <h3 class="text-2xl font-semibold text-center mb-3">Driver matched</h3>
+                    <p class="text-zinc-400 text-center">Top-rated driver arrives in under 4 minutes. See their live ETA.</p>
+                    <div class="h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent my-10"></div>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="group relative">
+                    <div class="step-circle w-20 h-20 mx-auto bg-zinc-800 rounded-3xl flex items-center justify-center text-5xl mb-8 border border-white/10 group-hover:border-cyan-400 transition-all">3</div>
+                    <h3 class="text-2xl font-semibold text-center mb-3">Track live</h3>
+                    <p class="text-zinc-400 text-center">Real-time GPS, driver photo, and car details. Share your trip safely.</p>
+                    <div class="h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent my-10"></div>
+                </div>
+                
+                <!-- Step 4 -->
+                <div class="group relative">
+                    <div class="step-circle w-20 h-20 mx-auto bg-zinc-800 rounded-3xl flex items-center justify-center text-5xl mb-8 border border-white/10 group-hover:border-cyan-400 transition-all">4</div>
+                    <h3 class="text-2xl font-semibold text-center mb-3">Arrive safely</h3>
+                    <p class="text-zinc-400 text-center">Door-to-door. Automatic payment. 24/7 support.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- APP EXPERIENCE -->
+    <section id="app" class="py-24 bg-black">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="grid lg:grid-cols-2 gap-20 items-center">
+                <!-- Left: Features -->
+                <div>
+                    <div class="max-w-md">
+                        <div class="text-cyan-400 text-sm font-bold mb-3 tracking-widest">THE commute smarter APP</div>
+                        <h2 class="text-5xl font-semibold tracking-tighter leading-none mb-10">The most advanced ride experience ever built.</h2>
+                        
+                        <div class="space-y-12">
+                            <div class="flex gap-x-6">
+                                <div class="w-12 h-12 flex-shrink-0 bg-zinc-900 rounded-2xl flex items-center justify-center text-3xl">📍</div>
+                                <div>
+                                    <h4 class="font-semibold text-2xl">Live GPS tracking</h4>
+                                    <p class="text-zinc-400">Pinpoint accuracy. See your driver move in real time.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-x-6">
+                                <div class="w-12 h-12 flex-shrink-0 bg-zinc-900 rounded-2xl flex items-center justify-center text-3xl">🔒</div>
+                                <div>
+                                    <h4 class="font-semibold text-2xl">Secure payments</h4>
+                                    <p class="text-zinc-400">Apple Pay, Google Pay, or card. No cash ever needed.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-x-6">
+                                <div class="w-12 h-12 flex-shrink-0 bg-zinc-900 rounded-2xl flex items-center justify-center text-3xl">⭐</div>
+                                <div>
+                                    <h4 class="font-semibold text-2xl">Driver ratings &amp; reviews</h4>
+                                    <p class="text-zinc-400">Only 4.85+ drivers. Your safety is our priority.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right: Phone Mockup -->
+                <div class="relative flex justify-center">
+                    <div class="phone-mock bg-zinc-950 w-[320px] h-[620px] rounded-[48px] p-4 border-8 border-zinc-900 relative">
+                        <!-- Phone screen -->
+                        <div class="bg-black h-full rounded-3xl overflow-hidden relative">
+                            <img src="https://picsum.photos/id/29/320/620" alt="commute smarter App" 
+                                 class="absolute inset-0 w-full h-full object-cover">
+                            <!-- Overlay UI elements -->
+                            <div class="absolute top-8 left-8 right-8 bg-white/90 text-zinc-950 p-5 rounded-3xl text-xs">
+                                <div class="flex justify-between text-[10px] mb-4">
+                                    <span>Arriving in</span>
+                                    <span class="font-mono text-emerald-600">2:41</span>
+                                </div>
+                                <div class="h-2 bg-zinc-300 rounded-full mb-6">
+                                    <div class="h-2 w-2/3 bg-cyan-400 rounded-full"></div>
+                                </div>
+                                <div class="text-center text-[11px] font-semibold">Your driver is 400m away</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Second phone floating -->
+                    <div class="absolute -bottom-8 -right-12 phone-mock bg-zinc-950 w-[260px] h-[520px] rounded-[48px] p-3 border-8 border-zinc-900 rotate-12 scale-75 shadow-2xl">
+                        <img src="https://picsum.photos/id/201/260/520" alt="commute smarter App 2" class="rounded-3xl">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RIDE OPTIONS -->
+    <section id="ride" class="py-24 bg-zinc-950">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-semibold tracking-tighter">Choose your ride</h2>
+                <p class="text-zinc-400 mt-3">From everyday to luxury — all with the same speed and trust</p>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Economy -->
+                <div class="ride-card glass rounded-3xl p-8 border border-white/10">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-emerald-400">Most popular</div>
+                            <div class="text-3xl font-semibold mt-2">Economy</div>
+                        </div>
+                        <i class="fa-solid fa-car text-5xl text-zinc-300"></i>
+                    </div>
+                    <div class="mt-12 text-4xl font-mono">$8–14</div>
+                    <div class="text-sm text-zinc-400">4 min away • Toyota Camry</div>
+                    <button onclick="quickBook('Economy')" 
+                            class="mt-8 w-full py-4 border border-cyan-400 hover:bg-cyan-400 hover:text-zinc-950 rounded-2xl text-sm font-semibold transition-all">
+                        Select Economy
+                    </button>
+                </div>
+                
+                <!-- Premium -->
+                <div class="ride-card glass rounded-3xl p-8 border border-white/10">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-amber-400">LUXURY</div>
+                            <div class="text-3xl font-semibold mt-2">Premium</div>
+                        </div>
+                        <i class="fa-solid fa-star text-5xl text-amber-400"></i>
+                    </div>
+                    <div class="mt-12 text-4xl font-mono">$18–26</div>
+                    <div class="text-sm text-zinc-400">2 min away • Mercedes E-Class</div>
+                    <button onclick="quickBook('Premium')" 
+                            class="mt-8 w-full py-4 border border-cyan-400 hover:bg-cyan-400 hover:text-zinc-950 rounded-2xl text-sm font-semibold transition-all">
+                        Select Premium
+                    </button>
+                </div>
+                
+                <!-- XL -->
+                <div class="ride-card glass rounded-3xl p-8 border border-white/10">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-xs uppercase tracking-widest">GROUP</div>
+                            <div class="text-3xl font-semibold mt-2">XL</div>
+                        </div>
+                        <i class="fa-solid fa-van-shuttle text-5xl"></i>
+                    </div>
+                    <div class="mt-12 text-4xl font-mono">$22–32</div>
+                    <div class="text-sm text-zinc-400">6 seats • Black Suburban</div>
+                    <button onclick="quickBook('XL')" 
+                            class="mt-8 w-full py-4 border border-cyan-400 hover:bg-cyan-400 hover:text-zinc-950 rounded-2xl text-sm font-semibold transition-all">
+                        Select XL
+                    </button>
+                </div>
+                
+                <!-- Electric -->
+                <div class="ride-card glass rounded-3xl p-8 border border-emerald-400/30 relative overflow-hidden">
+                    <div class="absolute top-6 right-6 bg-emerald-400 text-emerald-950 text-[10px] font-bold px-4 py-1 rounded-2xl">ZERO EMISSIONS</div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-emerald-400">ECO</div>
+                            <div class="text-3xl font-semibold mt-2">Electric</div>
+                        </div>
+                        <i class="fa-solid fa-leaf text-5xl text-emerald-400"></i>
+                    </div>
+                    <div class="mt-12 text-4xl font-mono">$12–19</div>
+                    <div class="text-sm text-zinc-400">Tesla Model Y • Quiet ride</div>
+                    <button onclick="quickBook('Electric')" 
+                            class="mt-8 w-full py-4 border border-emerald-400 hover:bg-emerald-400 hover:text-zinc-950 rounded-2xl text-sm font-semibold transition-all">
+                        Select Electric
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SAFETY & TRUST -->
+    <section id="safety" class="py-24 bg-zinc-900">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <div class="text-cyan-400 font-bold text-sm mb-4">SAFETY FIRST. ALWAYS.</div>
+                    <h2 class="text-5xl font-semibold tracking-tighter">We never compromise on safety</h2>
+                    <div class="mt-16 space-y-10">
+                        <div class="flex gap-6">
+                            <div class="text-4xl">✅</div>
+                            <div>
+                                <div class="font-semibold text-xl">Rigorous driver verification</div>
+                                <div class="text-zinc-400">Background checks, license validation, and continuous monitoring</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-6">
+                            <div class="text-4xl">🛡️</div>
+                            <div>
+                                <div class="font-semibold text-xl">In-app SOS button</div>
+                                <div class="text-zinc-400">Connects directly to emergency services with live location</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-6">
+                            <div class="text-4xl">📲</div>
+                            <div>
+                                <div class="font-semibold text-xl">Live ride sharing</div>
+                                <div class="text-zinc-400">Share your trip with friends &amp; family in one tap</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass rounded-3xl p-12 text-center">
+                    <div class="mx-auto w-28 h-28 bg-gradient-to-br from-cyan-400 to-violet-400 rounded-3xl flex items-center justify-center text-6xl mb-8 shadow-inner">🛡️</div>
+                    <div class="text-3xl font-semibold mb-3">4.98 average rating</div>
+                    <div class="text-zinc-400">from 1.8 million verified riders</div>
+                    
+                    <div class="mt-16 pt-10 border-t border-white/10 grid grid-cols-3 gap-6 text-center">
+                        <div>
+                            <div class="text-5xl font-mono text-cyan-400">100%</div>
+                            <div class="text-xs mt-2 tracking-widest">VERIFIED DRIVERS</div>
+                        </div>
+                        <div>
+                            <div class="text-5xl font-mono text-cyan-400">24/7</div>
+                            <div class="text-xs mt-2 tracking-widest">SUPPORT</div>
+                        </div>
+                        <div>
+                            <div class="text-5xl font-mono text-cyan-400">AI</div>
+                            <div class="text-xs mt-2 tracking-widest">SAFETY MONITORING</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DRIVER RECRUITMENT -->
+    <section id="drive" class="py-24 bg-black">
+        <div class="max-w-screen-2xl mx-auto px-8 grid md:grid-cols-12 gap-16 items-center">
+            <div class="md:col-span-7">
+                <div class="text-6xl font-semibold tracking-tighter leading-none mb-8">Earn more.<br>Drive when you want.</div>
+                <div class="max-w-md text-zinc-400 text-lg">Join thousands of commute smarter drivers earning up to $1,800/week in flexible hours. Zero fees for the first 90 days.</div>
+                
+                <div class="mt-16 grid grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="text-5xl mb-3">⏰</div>
+                        <div class="font-semibold">Set your own hours</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl mb-3">💰</div>
+                        <div class="font-semibold">Weekly payouts</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl mb-3">📱</div>
+                        <div class="font-semibold">Instant approval</div>
+                    </div>
+                </div>
+                
+                <button onclick="alert('Application started — welcome to commute smarter!')" 
+                        class="mt-16 px-12 py-6 bg-white text-zinc-950 font-semibold text-xl rounded-3xl hover:shadow-2xl hover:shadow-white/30 transition-all">
+                    Become a driver today →
+                </button>
+            </div>
+            
+            <div class="md:col-span-5">
+                <img src="https://picsum.photos/id/1016/800/900" alt="Driver in luxury car" 
+                     class="rounded-3xl shadow-2xl">
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="py-24 bg-zinc-950">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-semibold tracking-tighter">Riders love commute smarter</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass p-8 rounded-3xl">
+                    <div class="flex gap-x-1 text-amber-400 text-xl mb-6">★★★★★</div>
+                    <p class="italic text-lg">"Fastest pickup I’ve ever had. Driver was professional and the car smelled incredible. 10/10."</p>
+                    <div class="mt-10 flex items-center gap-x-4">
+                        <img src="https://picsum.photos/id/64/64/64" class="w-10 h-10 rounded-2xl">
+                        <div>
+                            <div class="font-medium">Sarah Chen</div>
+                            <div class="text-xs text-zinc-500">San Francisco • 47 rides</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass p-8 rounded-3xl">
+                    <div class="flex gap-x-1 text-amber-400 text-xl mb-6">★★★★★</div>
+                    <p class="italic text-lg">"Premium experience every single time. The electric option is silent and smooth — I’m never going back to taxis."</p>
+                    <div class="mt-10 flex items-center gap-x-4">
+                        <img src="https://picsum.photos/id/201/64/64" class="w-10 h-10 rounded-2xl">
+                        <div>
+                            <div class="font-medium">Marcus Rivera</div>
+                            <div class="text-xs text-zinc-500">Miami • 112 rides</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass p-8 rounded-3xl">
+                    <div class="flex gap-x-1 text-amber-400 text-xl mb-6">★★★★★</div>
+                    <p class="italic text-lg">"Used commute smarter for my airport run at 5am. Driver was waiting and the ride was seamless. Best decision."</p>
+                    <div class="mt-10 flex items-center gap-x-4">
+                        <img src="https://picsum.photos/id/29/64/64" class="w-10 h-10 rounded-2xl">
+                        <div>
+                            <div class="font-medium">Priya Patel</div>
+                            <div class="text-xs text-zinc-500">Chicago • 29 rides</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DOWNLOAD THE APP -->
+    <section class="py-24 bg-gradient-to-b from-black to-zinc-950">
+        <div class="max-w-screen-2xl mx-auto px-8 text-center">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-cyan-400 text-sm font-bold tracking-widest mb-3">GET THE APP</div>
+                <h2 class="text-6xl font-semibold tracking-tighter">Ready when you are.</h2>
+                <p class="mt-6 text-xl text-zinc-400">Download commute smarter on iOS or Android for instant rides anywhere.</p>
+            </div>
+            
+            <div class="flex justify-center gap-x-8 mt-16">
+                <a href="#" class="flex items-center gap-x-4 bg-white text-zinc-950 px-8 py-5 rounded-3xl hover:scale-105 transition-all">
+                    <i class="fa-brands fa-apple text-4xl"></i>
+                    <div class="text-left">
+                        <div class="text-xs">Download on the</div>
+                        <div class="font-semibold text-xl -mt-1">App Store</div>
+                    </div>
+                </a>
+                
+                <a href="#" class="flex items-center gap-x-4 bg-white text-zinc-950 px-8 py-5 rounded-3xl hover:scale-105 transition-all">
+                    <i class="fa-brands fa-google-play text-4xl"></i>
+                    <div class="text-left">
+                        <div class="text-xs">Get it on</div>
+                        <div class="font-semibold text-xl -mt-1">Google Play</div>
+                    </div>
+                </a>
+            </div>
+            
+            <!-- Phone mockups row -->
+            <div class="flex justify-center gap-x-12 mt-20">
+                <div class="phone-mock bg-zinc-950 w-64 h-[500px] rounded-[42px] p-3">
+                    <img src="https://picsum.photos/id/29/260/500" class="rounded-3xl" alt="">
+                </div>
+                <div class="phone-mock bg-zinc-950 w-64 h-[500px] rounded-[42px] p-3 mt-12">
+                    <img src="https://picsum.photos/id/201/260/500" class="rounded-3xl" alt="">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-20 border-t border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-8 grid grid-cols-2 md:grid-cols-5 gap-y-16">
+            <div>
+                <div class="flex items-center gap-x-3 mb-8">
+                    <div class="w-8 h-8 bg-cyan-400 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-bolt text-zinc-950"></i>
+                    </div>
+                    <span class="logo-font text-4xl font-semibold tracking-tighter">commute smarter</span>
+                </div>
+                <p class="text-xs text-zinc-500">© 2026 commute smarter Mobility Inc.<br>All rights reserved.</p>
+            </div>
+            
+            <div>
+                <div class="font-medium text-sm mb-6">Company</div>
+                <div class="space-y-4 text-sm">
+                    <div class="cursor-pointer hover:text-cyan-400">About</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Careers</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Blog</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Press</div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="font-medium text-sm mb-6">Product</div>
+                <div class="space-y-4 text-sm">
+                    <div class="cursor-pointer hover:text-cyan-400">Ride</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Drive</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Business</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Electric</div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="font-medium text-sm mb-6">Support</div>
+                <div class="space-y-4 text-sm">
+                    <div class="cursor-pointer hover:text-cyan-400">Help Center</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Safety</div>
+                    <div class="cursor-pointer hover:text-cyan-400">Contact</div>
+                </div>
+            </div>
+            
+            <div class="flex flex-col justify-between">
+                <div class="flex gap-x-6 text-2xl">
+                    <i class="fa-brands fa-x-twitter hover:text-cyan-400 cursor-pointer"></i>
+                    <i class="fa-brands fa-instagram hover:text-cyan-400 cursor-pointer"></i>
+                    <i class="fa-brands fa-linkedin hover:text-cyan-400 cursor-pointer"></i>
+                </div>
+                <div class="text-xs text-zinc-500">Privacy • Legal • Accessibility</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BOOKING SUCCESS MODAL -->
+    <div id="success-modal" class="hidden fixed inset-0 z-[999] bg-black/70 flex items-center justify-center">
+        <div class="modal glass max-w-md w-full mx-4 rounded-3xl p-10 text-center relative">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-3xl text-white/60 hover:text-white">×</button>
+            
+            <div class="text-7xl mb-8">🚗</div>
+            <h3 class="text-3xl font-semibold mb-2">Ride confirmed!</h3>
+            <p class="text-cyan-400 text-sm font-medium mb-8">Driver arriving in 3 minutes</p>
+            
+            <!-- Fake live map -->
+            <div class="bg-zinc-950 h-64 rounded-2xl mb-8 relative overflow-hidden flex items-center justify-center">
+                <div class="text-center">
+                    <div class="animate-pulse text-6xl mb-4">📍</div>
+                    <div class="text-xs tracking-[3px] text-emerald-400">LIVE MAP</div>
+                    <div class="font-mono text-cyan-400 mt-1">• • • • • •</div>
+                </div>
+                <div class="absolute bottom-6 left-6 bg-black/70 text-xs px-4 py-2 rounded-2xl flex items-center gap-x-2">
+                    <div class="w-3 h-3 bg-emerald-400 rounded-full animate-ping"></div>
+                    <span class="font-medium">Michael • Toyota Camry</span>
+                </div>
+            </div>
+            
+            <button onclick="closeModal()" 
+                    class="w-full py-6 text-lg font-semibold bg-white text-zinc-950 rounded-3xl">Track my ride</button>
+            
+            <div class="text-xs text-zinc-500 mt-8">Your ride is fully insured • Cancel anytime</div>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script already loaded via CDN
+        
+        function init() {
+            // Mobile menu toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn')
+            const mobileMenu = document.getElementById('mobile-menu')
+            
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden')
+                const icon = mobileBtn.querySelector('i')
+                icon.classList.toggle('fa-bars')
+                icon.classList.toggle('fa-xmark')
+            })
+
+            // Add toggleMobileMenu function for mobile menu close
+            window.toggleMobileMenu = function() {
+                mobileMenu.classList.toggle('hidden')
+                const icon = mobileBtn.querySelector('i')
+                icon.classList.toggle('fa-bars')
+                icon.classList.toggle('fa-xmark')
+            }
+            
+            // Ride type buttons
+            window.selectRideType = function(btn) {
+                document.querySelectorAll('.ride-type-btn').forEach(b => {
+                    b.classList.remove('active', 'border-cyan-400')
+                })
+                btn.classList.add('active', 'border-cyan-400')
+            }
+            
+            // Tab buttons
+            window.switchTab = function(btn) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active', 'bg-white', 'text-zinc-950'))
+                btn.classList.add('active', 'bg-white', 'text-zinc-950')
+            }
+            
+            // Fake booking
+            window.bookRide = function() {
+                const modal = document.getElementById('success-modal')
+                modal.classList.remove('hidden')
+                modal.classList.add('flex')
+                
+                // Simulate arrival countdown (demo only)
+                setTimeout(() => {
+                    if (!modal.classList.contains('hidden')) {
+                        console.log('%cDriver has arrived!', 'color:#22d3ee; font-weight:bold')
+                    }
+                }, 2400)
+            }
+            
+            window.closeModal = function() {
+                const modal = document.getElementById('success-modal')
+                modal.classList.add('hidden')
+                modal.classList.remove('flex')
+            }
+            
+            window.quickBook = function(type) {
+                alert(`✅ ${type} ride requested!\n\nA driver will be matched in moments.`)
+            }
+            
+            // Keyboard escape for modal
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const modal = document.getElementById('success-modal')
+                    if (!modal.classList.contains('hidden')) closeModal()
+                }
+            })
+            
+            // Subtle scroll animation for sections
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1'
+                        entry.target.style.transform = 'translateY(0)'
+                    }
+                })
+            }, { threshold: 0.15 })
+            
+            document.querySelectorAll('section').forEach(section => {
+                section.style.transition = 'all 0.8s cubic-bezier(0.23, 1, 0.32, 1)'
+                section.style.opacity = '0'
+                section.style.transform = 'translateY(40px)'
+                observer.observe(section)
+            })
+            
+            console.log('%c🚀 commute smarter premium website ready. Premium feel achieved.', 'color:#22d3ee; font-size:13px')
+        }
+        
+        window.onload = init
+    </script>
+</body>
+</html>
